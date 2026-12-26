@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h2>Admin Panel – Manage Products</h2>
+    <a href="{{ url_for('index') }}" class="back-link" style="margin: 0;">← View Store</a>
+  </div>
+
+  <div class="form-box" style="max-width: 100%; margin: 0 0 24px;">
+    <h3 style="margin-bottom: 12px;">Add New Product</h3>
+    <form method="POST">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" name="name" required placeholder="e.g. Amul Butter" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" name="category" required placeholder="Dairy, Snacks, Fruits..." />
+        </div>
+        <div class="form-group">
+          <label>Price (₹)</label>
+          <input type="number" step="0.01" name="price" required placeholder="55" />
+        </div>
+        <div class="form-group">
+          <label>Unit / Weight</label>
+          <input type="text" name="unit" required placeholder="e.g. 100 g or 1 L" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Image URL (Optional – uses a default grocery photo if blank)</label>
+        <input type="url" name="image_url" placeholder="https://..." />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="2" placeholder="Short description for the product detail page..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: auto; padding: 10px 24px;">+ Add Product</button>
+    </form>
+  </div>
+
+  <h3 style="margin-bottom: 12px;">Current Products ({{ products|length }})</h3>
+  {% for p in products %}
+    <div class="list-card">
+      <div class="list-item-left">
+        <img src="{{ p['image_url'] }}" alt="{{ p['name'] }}" />
+        <div>
+          <strong>{{ p['name'] }}</strong>
+          <div style="font-size: 12px; color: #6b7280;">{{ p['category'] }} • {{ p['unit'] }} • ₹{{ "%.0f"|format(p['price']) }}</div>
+        </div>
+      </div>
+      <form method="POST" action="{{ url_for('admin_delete', product_id=p['id']) }}" onsubmit="return confirm('Delete {{ p['name'] }}?');">
+        <button type="submit" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">
+          Delete
+        </button>
+      </form>
+    </div>
+  {% endfor %}
+{% endblock %}

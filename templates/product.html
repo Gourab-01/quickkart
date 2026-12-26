@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <a href="{{ url_for('index') }}" class="back-link">← Back to Groceries</a>
+
+  <div class="detail-card">
+    <img src="{{ product['image_url'] }}" alt="{{ product['name'] }}" />
+    <div class="detail-info">
+      <span class="eta-badge">Delivery in 10 mins</span>
+      <h1>{{ product['name'] }}</h1>
+      <div class="detail-unit">{{ product['unit'] }} • {{ product['category'] }}</div>
+      <p class="detail-desc">{{ product['description'] }}</p>
+
+      <div class="detail-buy">
+        <div class="detail-price">₹{{ "%.0f"|format(product['price']) }}</div>
+        <div id="action-{{ product['id'] }}">
+          {% if qty > 0 %}
+            <div class="qty-control">
+              <button onclick="updateCart({{ product['id'] }}, -1)">−</button>
+              <span>{{ qty }}</span>
+              <button onclick="updateCart({{ product['id'] }}, 1)">+</button>
+            </div>
+          {% else %}
+            <button class="add-btn" onclick="updateCart({{ product['id'] }}, 1)">ADD +</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="{{ url_for('cart') }}" id="sticky-cart" class="sticky-cart {% if cart_summary.count == 0 %}hidden{% endif %}">
+    <span id="sticky-cart-text">{{ cart_summary.count }} item(s) • ₹{{ "%.0f"|format(cart_summary.total) }}</span>
+    <span>View Cart →</span>
+  </a>
+{% endblock %}

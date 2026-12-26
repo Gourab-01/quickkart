@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="form-box">
+    <h2>Create Account</h2>
+    <form method="POST">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Your Name" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Create a password" />
+      </div>
+      <div class="form-group">
+        <label>Friend's Referral Code (Optional)</label>
+        <input type="text" name="referral_code" placeholder="e.g. GOUR1234" />
+      </div>
+      <button type="submit" class="btn-primary">Sign Up</button>
+    </form>
+    <div class="form-footer">
+      Already have an account? <a href="{{ url_for('login') }}">Login</a>
+    </div>
+  </div>
+{% endblock %}

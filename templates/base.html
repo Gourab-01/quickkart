@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickKart – Fast Groceries</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="coupon-ticker">
+    <span>🎉 New Year Gift! Use code NEWYEAR10 for 10% OFF your order • Refer friends &amp; earn 20% OFF with code REFER20 per referral!</span>
+  </div>
+
+  <nav class="navbar">
+    <div class="brand-wrap">
+      <a href="{{ url_for('index') }}" class="brand">Quick<span>Kart</span></a>
+      <span class="eta-badge">10 mins</span>
+    </div>
+    <div class="nav-links">
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('orders') }}">Orders</a>
+        <a href="{{ url_for('cart') }}">Cart</a>
+        <a href="{{ url_for('settings') }}" title="User Settings">⚙️ Settings</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn-nav">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

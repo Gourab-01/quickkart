@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2 style="margin-bottom: 14px;">Your Cart</h2>
+
+  {% if items %}
+    {% for item in items %}
+      <div class="list-card">
+        <div class="list-item-left">
+          <img src="{{ item['image_url'] }}" alt="{{ item['name'] }}" />
+          <div>
+            <strong>{{ item['name'] }}</strong>
+            <div style="font-size: 12px; color: #6b7280;">{{ item['unit'] }} × {{ item['quantity'] }}</div>
+          </div>
+        </div>
+        <strong>₹{{ "%.0f"|format(item['subtotal']) }}</strong>
+      </div>
+    {% endfor %}
+
+    <div class="form-box" style="margin: 20px 0 0; max-width: 100%;">
+      <form method="POST" action="{{ url_for('checkout') }}">
+        <div class="form-group">
+          <label>Apply Coupon Code (Try <strong>NEWYEAR10</strong> for 10% off{% if user['referral_credits'] > 0 %} or <strong>REFER20</strong> for 20% off{% endif %})</label>
+          <div class="coupon-row">
+            <input type="text" id="coupon_input" name="coupon_code" placeholder="Enter coupon code" />
+            <button type="button" class="btn-secondary" onclick="applyCoupon()">Apply</button>
+          </div>
+          <div id="coupon_msg" style="font-size: 12px; margin-top: 6px; font-weight: 600;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <div class="payment-options">
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="Cash on Delivery" checked />
+              💵 Cash on Delivery (COD)
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="Online Payment (UPI / Card)" />
+              📱 Online Payment (UPI / Card)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <textarea name="address" rows="3" required placeholder="Enter your full delivery address...">{{ user['address'] }}</textarea>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin: 14px 0;">
+          <span>Total Payable</span>
+          <span id="final_total">₹{{ "%.0f"|format(total) }}</span>
+        </div>
+
+        <button type="submit" class="btn-primary">Place Order</button>
+      </form>
+    </div>
+
+    <script>
+      const baseTotal = {{ total }};
+      const refCredits = {{ user['referral_credits'] }};
+      function applyCoupon() {
+        const code = document.getElementById("coupon_input").value.trim().toUpperCase();
+        const msg = document.getElementById("coupon_msg");
+        const totalEl = document.getElementById("final_total");
+
+        if (code === "NEWYEAR10") {
+          const discounted = baseTotal * 0.90;
+          totalEl.textContent = "₹" + discounted.toFixed(0);
+          msg.style.color = "#16a34a";
+          msg.textContent = "✓ NEWYEAR10 applied! You saved 10%.";
+        } else if (code === "REFER20" && refCredits > 0) {
+          const discounted = baseTotal * 0.80;
+          totalEl.textContent = "₹" + discounted.toFixed(0);
+          msg.style.color = "#16a34a";
+          msg.textContent = "✓ REFER20 applied! You saved 20% with your referral credit.";
+        } else if (code === "REFER20") {
+          totalEl.textContent = "₹" + baseTotal.toFixed(0);
+          msg.style.color = "#dc2626";
+          msg.textContent = "No referral credits available yet. Share your code in Settings!";
+        } else {
+          totalEl.textContent = "₹" + baseTotal.toFixed(0);
+          msg.style.color = "#dc2626";
+          msg.textContent = "Invalid coupon code. Try NEWYEAR10.";
+        }
+      }
+    </script>
+  {% else %}
+    <div class="form-box" style="text-align: center;">
+      <p style="margin-bottom: 14px; color: #6b7280;">Your cart is empty.</p>
+      <a href="{{ url_for('index') }}" class="btn-primary" style="display: inline-block; text-decoration: none; width: auto; padding: 10px 20px;">Browse Groceries</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="xmas-banner">
+    <div>
+      <h1>🎄 Merry Christmas!</h1>
+      <p>Fresh groceries, snacks &amp; dairy delivered in 10 minutes.</p>
+    </div>
+    <span class="xmas-tag">Festive Specials</span>
+  </div>
+
+  <form class="search-bar" method="GET" action="{{ url_for('index') }}">
+    <input type="text" name="q" placeholder="Search milk, eggs, bread, chips..." value="{{ query }}" />
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="categories">
+    <a href="{{ url_for('index', category='All') }}" class="cat-pill {% if selected_category == 'All' %}active{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category=cat) }}" class="cat-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="grid">
+    {% for p in products %}
+      {% set qty = cart_quantities.get(p['id'], 0) %}
+      <div class="card">
+        <a href="{{ url_for('product_detail', product_id=p['id']) }}" class="card-link">
+          <img src="{{ p['image_url'] }}" alt="{{ p['name'] }}" />
+          <span class="card-eta">10 MINS</span>
+          <div class="card-title">{{ p['name'] }}</div>
+          <div class="card-unit">{{ p['unit'] }}</div>
+        </a>
+        <div class="card-footer">
+          <div class="price">₹{{ "%.0f"|format(p['price']) }}</div>
+          <div id="action-{{ p['id'] }}">
+            {% if qty > 0 %}
+              <div class="qty-control">
+                <button onclick="updateCart({{ p['id'] }}, -1)">−</button>
+                <span>{{ qty }}</span>
+                <button onclick="updateCart({{ p['id'] }}, 1)">+</button>
+              </div>
+            {% else %}
+              <button class="add-btn" onclick="updateCart({{ p['id'] }}, 1)">ADD +</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <a href="{{ url_for('cart') }}" id="sticky-cart" class="sticky-cart {% if cart_summary.count == 0 %}hidden{% endif %}">
+    <span id="sticky-cart-text">{{ cart_summary.count }} item(s) • ₹{{ "%.0f"|format(cart_summary.total) }}</span>
+    <span>View Cart →</span>
+  </a>
+{% endblock %}
